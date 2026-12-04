@@ -10,13 +10,13 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from dataset import ChatDataset, load_samples, split_examples
 
 ROOT = Path(__file__).resolve().parent
-MODEL_ID = "Qwen/Qwen3-1.7B"
+MODEL_ID = "Qwen/Qwen3-4B"
 OUTPUT = ROOT / "outputs/qlora"  # Для нового запуска укажи новую папку.
 EPOCHS = 1
 MAX_LENGTH = 512
 ACCUMULATION = 4  # Обновляем веса после четырёх примеров, как раньше.
 LEARNING_RATE = 0.0001
-DEVICE = "mps"
+DEVICE = "cuda"
 
 
 def load_model(revision):
@@ -97,8 +97,6 @@ def main():
     if OUTPUT.exists():
         raise FileExistsError(
             f"{OUTPUT} уже существует. Измени OUTPUT для нового запуска.")
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("GPU MPS недоступен.")
     torch.manual_seed(42)
     revision = (ROOT / "model_revision.txt").read_text().strip()
     tokenizer = AutoTokenizer.from_pretrained(
